@@ -262,3 +262,10 @@ body.yeni .app{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
   .spT input{width:100%!important;box-sizing:border-box;height:38px;text-align:center;font-size:14.5px;padding:0 2px;border-radius:8px}
   .spT .cel{display:flex;align-items:center;justify-content:center;height:38px;border-radius:8px;background:var(--soft);font-size:14.5px}
 }
+
+/* Sipariş ekranı: uygulama klavyesi (v38) */
+.spKp{position:fixed;left:0;right:0;bottom:0;z-index:45;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+.spKp[hidden]{display:none}
+body.spKpAc .sp{padding-bottom:340px}
+body.spKpAc #tabs{visibility:hidden}
+.spT input:focus{outline:none;border:2px solid var(--blue);background:var(--blue-soft);color:var(--blue)}

@@ -375,7 +375,7 @@ window.addEventListener('pagehide', () => kilitBirak());
 function render() { S.kilitIstek = null; try { render0(); } finally { kilitSenkron(); } }
 function render0() {
   const app = $('#app');
-  document.body.classList.toggle('editing', !!S.syId);
+  document.body.classList.toggle('editing', !!S.syId); document.body.classList.remove('spKpAc'); // sipariş klavyesi açıksa başka ekranda kalmasın
   if (!S.user) return girisEkrani();
   if (!S.meYuklendi) { app.innerHTML = `<div class="empty"><b>Yükleniyor…</b></div>`; $('#tabs').hidden = true; return; }
   if (!S.me) return hesapYok();
@@ -451,7 +451,7 @@ async function bildirimAc(msg, deneme) {
 }
 const serverNow = () => new Date().toISOString();
 // Sürüm notu: her güncellemede bir artırılır (hesap penceresinin altında görünür), güncellemenin geldiğini görmek için.
-const SURUM = 'v37';
+const SURUM = 'v38';
 /* Güncelleme uyarısı: açık kalan sayfa eski sürümde kalır. index.html'deki app.js sürümü çalışandan farklıysa üstte "Yeni sürüm var · Yenile" şeridi çıkar.
    Kendiliğinden yenilemez (sayım yaparken bölmesin); dokununca yarım kalan rakamı kaydeder, sayfayı yeniler, kaldığın yerden devam edersin. */
 function guncellemeKontrol() {
@@ -1331,6 +1331,8 @@ function eldeBul(u) { const st = stokBul(u); if (!st) return null; let t = st.t;
 // Telefonda Hedef sütunu gizli (5 sütun): tablo boyunca uzanan uyarı satırı da 5 sütun olmalı, yoksa boş bir sütun açılıp tablo daralır
 const telefonDar = () => !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches);
 try { window.matchMedia('(max-width:600px)').addEventListener('change', () => { if (S.tab === 'siparis' && !S.syId) render(); }); } catch (e) { }
+// Dokunmatik telefonda kendi klavyemiz; bilgisayarda (fare/klavye) normal yazım kalır
+const spKlavyeMi = () => !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 function siparisEkrani() {
   const sb = sube(); const gunler = siparisGunleri(sb);
   if (!(sb.takvim || []).length) { $('#app').innerHTML = ust(yeniAna() ? 'Commissary Siparişi' : `${sb.ad} · Sipariş`, { alt: yeniAna() ? sb.ad : '' }) + `<div class="empty"><b>Sevkiyat takvimi girilmemiş</b>${admin() ? 'Ayarlar → Şube → Sevkiyat takvimi bölümünden sipariş günlerini girin.' : 'Yöneticiye haber verin.'}</div>`; return bagla(); }
@@ -1343,14 +1345,15 @@ function siparisEkrani() {
   const T = S.spTaslak; const buff = T.buff;
   S.kilitIstek = 'siparisler/' + id; const kd = kilitDurum(S.kilitIstek, S.siparisler.find(x => x.id === id)); KILIT.kilitli = !!kd;
   const urs = siparisListesi(sb);
+  const KM = spKlavyeMi(); if (S.spOdak && (S.spOdak.id !== id || !KM)) { S.spOdak = null; S.spBuf = null; }
   const satir = u => { const x = S.urunler[u]; const ideal = T.ideal[u]; const sonEl = eldeBul(u); const elElle = !sayimdaMi(sb, u, 'gunluk'); const ov = elElle ? T.elde[u] : null; const el = ov != null ? { t: ov } : sonEl; const kBos = !(x.sKoli > 0); const k = kBos ? null : x.sKoli;
     const hedef = ideal != null ? r6(ideal / D * (D + buff + (anaMi(u) ? anaMiktar() : 0))) : null; const koli = hedef != null && el && k ? r6((hedef - el.t) / k) : null; const oneri = koli != null ? Math.max(0, Math.ceil(koli)) : '';
     const n = v => v == null ? '–' : fmt(v, x.birim === 'adet' ? 'adet' : 'kg');
     return `<tr><td style="text-align:left;font-weight:600;font-size:12.5px">${esc(x.ad)}<div class="note" style="margin:0;font-size:10.5px"><span class="spMh">hedef ${n(hedef)} · </span>${kBos ? '<b style="color:var(--amber)">koli boş!</b>' : 'koli ' + yaz(k)}</div></td>
-      <td><input class="spI" data-u="${u}" inputmode="decimal" enterkeyhint="next" value="${yaz(ideal)}" style="width:62px"></td>
-      <td>${n(hedef)}</td><td>${elElle ? `<input class="spE" data-u="${u}" inputmode="decimal" enterkeyhint="next" value="${yaz(ov)}" placeholder="${sonEl ? yaz(sonEl.t) : 'yaz'}" title="Elle yazın; boşsa son sayım kullanılır" style="width:58px;border-color:var(--amber)">` : `<span class="cel">${el ? n(el.t) : '<span style="color:var(--amber)">yok</span>'}</span>`}</td>
+      <td><input class="spI" data-u="${u}" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ideal)}" style="width:62px"></td>
+      <td>${n(hedef)}</td><td>${elElle ? `<input class="spE" data-u="${u}" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ov)}" placeholder="${sonEl ? yaz(sonEl.t) : 'yaz'}" title="Elle yazın; boşsa son sayım kullanılır" style="width:58px;border-color:var(--amber)">` : `<span class="cel">${el ? n(el.t) : '<span style="color:var(--amber)">yok</span>'}</span>`}</td>
       <td class="${koli != null && koli <= 0 ? 'neg' : 'b'}"><span class="cel">${kBos ? '<span style="color:var(--amber);font-size:11px">koli?</span>' : koli == null ? '–' : koli <= 0 ? 'yeter' : yaz(Math.round(koli * 10) / 10)}</span></td>
-      <td><input class="spL" data-u="${u}" inputmode="numeric" enterkeyhint="next" value="${T.liste[u] ?? ''}" placeholder="${oneri}" style="width:50px;font-weight:800"></td></tr>`; };
+      <td><input class="spL" data-u="${u}" inputmode="${KM ? 'none' : 'numeric'}" enterkeyhint="next" value="${T.liste[u] ?? ''}" placeholder="${oneri}" style="width:50px;font-weight:800"></td></tr>`; };
   const son = [...S.sayimlar].sort((a, b) => sonZaman(b).localeCompare(sonZaman(a)))[0];
   const eskiSayim = !son || son.tarih < gunEkle(isGunu(), 0);
   $('#app').innerHTML = ust(yeniAna() ? 'Commissary Siparişi' : `${sb.ad} · Sipariş`, { alt: `${yeniAna() ? sb.ad + ' · ' : ''}${trTarih(g.tarih)} siparişi · gün sayısı ${D}` }) + `<div class="pad sp">
@@ -1364,7 +1367,9 @@ function siparisEkrani() {
     <p class="note">Koli = (ideal ÷ ${D} × (${D} + buff${anaMiktar() ? ' + ana malzemelerde ek buff' : ''}) − elde) ÷ sipariş kolisi. Liste'yi siz yazarsınız; boş bırakılan satırda soluk rakam öneridir. Günlük sayımda sayılmayan ürünlerde (örn. pizza kutuları) <b>Elde</b>'yi elle yazabilirsiniz; boş bırakırsanız son sayım kullanılır.</p>
     <label class="field"><span>Not (alacak / borç vb.)</span><input id="spN" value="${esc(T.not)}"></label>
     <div class="btns"><button class="btn" id="spP">Listeyi paylaş</button></div>
-    <p class="note" style="text-align:center">${kayit.zaman ? `Kaydedildi · ${esc(kayit.kim || '')} ${saat(kayit.zaman)}` : 'Yazdıkça kaydedilir.'}</p></div>`;
+    <p class="note" style="text-align:center">${kayit.zaman ? `Kaydedildi · ${esc(kayit.kim || '')} ${saat(kayit.zaman)}` : 'Yazdıkça kaydedilir.'}</p></div>
+    ${KM && !kd ? `<div class="spKp" id="spKp" hidden><div class="hint"><span id="spKpS"></span><span style="white-space:nowrap">Sonraki: <b id="spKpN"></b></span></div><div class="kp">${['1', '2', '3', 'del', '4', '5', '6', 'kapat', '7', '8', '9', 'geri', ',', '0', 'ileri'].map(x => `<button class="k ${['del', 'geri', 'kapat'].includes(x) ? 's' : ''} ${x === 'ileri' ? 'go' : ''}" data-sk="${x}">${{ del: '⌫', kapat: 'Kapat', geri: '‹ Geri', ileri: 'İleri ›' }[x] || x}</button>`).join('')}</div></div>` : ''}`;
+  document.body.classList.toggle('spKpAc', !!S.spOdak);
   bagla();
   const kkS = $('#kilKal'); if (kkS) kkS.onclick = kilitKaldir;
   if (kd) { $('#app').querySelectorAll('.sp input, .sp select, .sp textarea').forEach(e => { e.disabled = true; }); ['spYap', 'spSif', 'spSira'].forEach(i => { const b = $('#' + i); if (b) b.hidden = true; }); }
@@ -1401,6 +1406,34 @@ function siparisEkrani() {
     inp.onchange = () => { const u = inp.dataset.u; const v = sayiOku(inp.value); const hedef = inp.classList.contains('spI') ? T.ideal : inp.classList.contains('spE') ? T.elde : T.liste; if (v == null) delete hedef[u]; else hedef[u] = v; kaydet(); const y = window.scrollY; const odak = document.activeElement && document.activeElement.classList.contains('spI') ? document.activeElement.dataset.u : null; render(); window.scrollTo(0, y); if (odak) { const e = $(`.spI[data-u="${odak}"]`); if (e) e.focus(); } };
     inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const kl = inp.classList.contains('spI') ? '.spI' : inp.classList.contains('spE') ? '.spE' : '.spL'; const l = [...$('#app').querySelectorAll(kl)]; const i = l.indexOf(inp); inp.blur(); const nx = l[i + 1]; if (nx) nx.focus(); } };
   });
+  // Telefonda ideal / elde / liste girişi sayımdaki gibi uygulamanın kendi klavyesiyle (telefon klavyesi açılmaz)
+  const kp = $('#spKp');
+  if (kp) {
+    const sutun = { spI: 'İdeal', spE: 'Elde', spL: 'Liste (koli)' };
+    const obj = c => c === 'spI' ? T.ideal : c === 'spE' ? T.elde : T.liste;
+    const odakEl = () => S.spOdak && $(`.${S.spOdak.c}[data-u="${S.spOdak.u}"]`);
+    const liste = c => [...$('#app').querySelectorAll('.' + c)];
+    const goster = () => { const inp = odakEl(); if (!inp) return gizle(); const x = S.urunler[S.spOdak.u]; const l = liste(S.spOdak.c); const nx = l[l.indexOf(inp) + 1];
+      $('#spKpS').innerHTML = `<b>${esc(x.ad)}</b> · ${sutun[S.spOdak.c]}${x.sKoli > 0 ? ' · koli ' + yaz(x.sKoli) : ''}`; $('#spKpN').textContent = nx ? urunAd(nx.dataset.u) : 'bitti';
+      kp.hidden = false; document.body.classList.add('spKpAc');
+      const r = inp.getBoundingClientRect(); const alt = window.innerHeight - kp.offsetHeight - 12; if (r.bottom > alt) window.scrollBy(0, r.bottom - alt); else if (r.top < 90) window.scrollBy(0, r.top - 90); };
+    const gizle = () => { S.spOdak = null; S.spBuf = null; kp.hidden = true; document.body.classList.remove('spKpAc'); };
+    const yazB = b => { S.spBuf = b; const o = obj(S.spOdak.c); const v = sayiOku(b); if (v == null) delete o[S.spOdak.u]; else o[S.spOdak.u] = S.spOdak.c === 'spL' ? Math.round(v) : v; kaydet(); const y = window.scrollY; render(); window.scrollTo(0, y); };
+    kp.addEventListener('pointerdown', e => e.preventDefault()); // tuşa basınca kutu odağı kaybetmesin
+    kp.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const inp = odakEl(); if (!inp) return gizle(); const key = b.dataset.sk;
+      if (/^[0-9]$/.test(key) || key === ',') { let v = S.spBuf ?? ''; if (key === ',') { if (S.spOdak.c === 'spL' || v.includes(',')) return; if (!v) v = '0'; } if (v.replace(',', '').length >= 8) return; return yazB(v + key); }
+      if (key === 'del') return yazB((S.spBuf ?? inp.value).slice(0, -1));
+      if (key === 'kapat') { gizle(); inp.blur(); return; }
+      const l = liste(S.spOdak.c); const nx = l[l.indexOf(inp) + (key === 'ileri' ? 1 : -1)];
+      if (!nx) { if (key === 'ileri') { gizle(); inp.blur(); toast('Listenin sonu ✓'); } return; }
+      S.spOdak = { ...S.spOdak, u: nx.dataset.u }; S.spBuf = null; nx.focus({ preventScroll: true }); goster(); });
+    $('#app').querySelectorAll('.spI,.spL,.spE').forEach(inp => {
+      inp.addEventListener('focus', () => { const c = ['spI', 'spE', 'spL'].find(x => inp.classList.contains(x)); if (!S.spOdak || S.spOdak.c !== c || S.spOdak.u !== inp.dataset.u) { S.spOdak = { id, c, u: inp.dataset.u }; S.spBuf = null; } goster(); });
+      inp.addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (S.spOdak && !(a && a.matches && a.matches('.spI,.spE,.spL'))) gizle(); }, 0));
+    });
+    const inp = odakEl(); if (inp) { if (S.spBuf != null) inp.value = S.spBuf; inp.focus({ preventScroll: true }); kp.hidden = false; const x = S.urunler[S.spOdak.u]; const l = liste(S.spOdak.c); const nx = l[l.indexOf(inp) + 1]; $('#spKpS').innerHTML = `<b>${esc(x.ad)}</b> · ${sutun[S.spOdak.c]}${x.sKoli > 0 ? ' · koli ' + yaz(x.sKoli) : ''}`; $('#spKpN').textContent = nx ? urunAd(nx.dataset.u) : 'bitti'; }
+    else if (S.spOdak) gizle();
+  } else document.body.classList.remove('spKpAc');
   $('#spN').onchange = e => { T.not = e.target.value; kaydet(); };
   $('#spP').onclick = async () => {
     const satirlar = urs.map(u => { const v = T.liste[u]; return v ? `${S.urunler[u].ad}: ${yaz(v)} koli` : null; }).filter(Boolean);
