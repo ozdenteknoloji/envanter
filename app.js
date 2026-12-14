@@ -451,7 +451,7 @@ async function bildirimAc(msg, deneme) {
 }
 const serverNow = () => new Date().toISOString();
 // Sürüm notu: her güncellemede bir artırılır (hesap penceresinin altında görünür), güncellemenin geldiğini görmek için.
-const SURUM = 'v38';
+const SURUM = 'v39';
 /* Güncelleme uyarısı: açık kalan sayfa eski sürümde kalır. index.html'deki app.js sürümü çalışandan farklıysa üstte "Yeni sürüm var · Yenile" şeridi çıkar.
    Kendiliğinden yenilemez (sayım yaparken bölmesin); dokununca yarım kalan rakamı kaydeder, sayfayı yeniler, kaldığın yerden devam edersin. */
 function guncellemeKontrol() {
@@ -1350,10 +1350,10 @@ function siparisEkrani() {
     const hedef = ideal != null ? r6(ideal / D * (D + buff + (anaMi(u) ? anaMiktar() : 0))) : null; const koli = hedef != null && el && k ? r6((hedef - el.t) / k) : null; const oneri = koli != null ? Math.max(0, Math.ceil(koli)) : '';
     const n = v => v == null ? '–' : fmt(v, x.birim === 'adet' ? 'adet' : 'kg');
     return `<tr><td style="text-align:left;font-weight:600;font-size:12.5px">${esc(x.ad)}<div class="note" style="margin:0;font-size:10.5px"><span class="spMh">hedef ${n(hedef)} · </span>${kBos ? '<b style="color:var(--amber)">koli boş!</b>' : 'koli ' + yaz(k)}</div></td>
-      <td><input class="spI" data-u="${u}" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ideal)}" style="width:62px"></td>
-      <td>${n(hedef)}</td><td>${elElle ? `<input class="spE" data-u="${u}" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ov)}" placeholder="${sonEl ? yaz(sonEl.t) : 'yaz'}" title="Elle yazın; boşsa son sayım kullanılır" style="width:58px;border-color:var(--amber)">` : `<span class="cel">${el ? n(el.t) : '<span style="color:var(--amber)">yok</span>'}</span>`}</td>
+      <td><input class="spI" data-u="${u}" ${KM ? 'readonly' : ''} autocomplete="off" data-lpignore="true" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ideal)}" style="width:62px"></td>
+      <td>${n(hedef)}</td><td>${elElle ? `<input class="spE" data-u="${u}" ${KM ? 'readonly' : ''} autocomplete="off" data-lpignore="true" inputmode="${KM ? 'none' : 'decimal'}" enterkeyhint="next" value="${yaz(ov)}" placeholder="${sonEl ? yaz(sonEl.t) : 'yaz'}" title="Elle yazın; boşsa son sayım kullanılır" style="width:58px;border-color:var(--amber)">` : `<span class="cel">${el ? n(el.t) : '<span style="color:var(--amber)">yok</span>'}</span>`}</td>
       <td class="${koli != null && koli <= 0 ? 'neg' : 'b'}"><span class="cel">${kBos ? '<span style="color:var(--amber);font-size:11px">koli?</span>' : koli == null ? '–' : koli <= 0 ? 'yeter' : yaz(Math.round(koli * 10) / 10)}</span></td>
-      <td><input class="spL" data-u="${u}" inputmode="${KM ? 'none' : 'numeric'}" enterkeyhint="next" value="${T.liste[u] ?? ''}" placeholder="${oneri}" style="width:50px;font-weight:800"></td></tr>`; };
+      <td><input class="spL" data-u="${u}" ${KM ? 'readonly' : ''} autocomplete="off" data-lpignore="true" inputmode="${KM ? 'none' : 'numeric'}" enterkeyhint="next" value="${T.liste[u] ?? ''}" placeholder="${oneri}" style="width:50px;font-weight:800"></td></tr>`; };
   const son = [...S.sayimlar].sort((a, b) => sonZaman(b).localeCompare(sonZaman(a)))[0];
   const eskiSayim = !son || son.tarih < gunEkle(isGunu(), 0);
   $('#app').innerHTML = ust(yeniAna() ? 'Commissary Siparişi' : `${sb.ad} · Sipariş`, { alt: `${yeniAna() ? sb.ad + ' · ' : ''}${trTarih(g.tarih)} siparişi · gün sayısı ${D}` }) + `<div class="pad sp">
