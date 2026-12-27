@@ -1,8 +1,6 @@
 name: Bildirim
 on:
-  schedule:
-    - cron: '30 7 * * *'   # 10:30 Türkiye saati — SKT özeti
-    - cron: '0 19 * * *'   # 22:00 Türkiye saati — irsaliye hatırlatması
+  # Uygulama 2.0'a taşındı: zamanlı bildirimler kapatıldı (eski veriyle yanlış uyarı gitmesin).
   workflow_dispatch:
     inputs:
       mod: { description: 'sabah veya aksam', default: 'sabah' }
